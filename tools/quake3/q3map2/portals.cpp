@@ -288,8 +288,16 @@ static_assert( PORTAL_POINT_EPSILON == SPLIT_WINDING_EPSILON );
 
 /* in double: from a base winding of 2^16 and more, float rounding alone left a portal 0.003 wide where two planes meet in a
    line, wider than PortalWindingIsDegenerate's tolerance, which only knows the rounding of the winding's final coordinates. On a
-   mitred corner closed in the source, that was enough for the outside fill to pass. */
-static winding_t   BaseWindingForNode( const node_t *node ){
+   mitred corner closed in the source, that was enough for the outside fill to pass.
+
+   The winding of a node near the root is still unbounded here: its parents' planes leave it up to 2^18 and more across, and what
+   bounds it to the tree's volume are the node's own portals (the headnode's six). A float winding that large has a spacing of 0.016
+   to 0.03 between neighbouring values, so converting it before it is bounded moves its far vertices up to 0.004 off the plane, and
+   every cut of its edges afterwards inherits that where it matters, at a corner of the map (NEW_1014, P06.corner.residual).
+   The invariant: a winding is converted to float only once it is clipped by the node's portals. BaseWindingForNodeAccu
+   is the double winding, MakeNodePortal bounds it, BaseWindingForNode converts it for SplitLeafOnPlane, which has no portals to
+   clip it by and keeps its own bound. */
+static winding_accu_t BaseWindingForNodeAccu( const node_t *node ){
 	winding_accu_t w = BaseWindingForPlaneAccu( Plane3( mapplanes[node->planenum].plane ) );
 
 	// clip by all the parents
@@ -308,7 +316,11 @@ static winding_t   BaseWindingForNode( const node_t *node ){
 		n = n->parent;
 	}
 
-	return CopyWindingAccuToRegular( w );
+	return w;
+}
+
+static winding_t   BaseWindingForNode( const node_t *node ){
+	return CopyWindingAccuToRegular( BaseWindingForNodeAccu( node ) );
 }
 
 //============================================================
@@ -322,28 +334,29 @@ static winding_t   BaseWindingForNode( const node_t *node ){
    ==================
  */
 static void MakeNodePortal( node_t *node ){
-	winding_t w = BaseWindingForNode( node );
+	winding_accu_t accu = BaseWindingForNodeAccu( node );
 
-	// clip the portal by all the other portals in the node
+	// clip the portal by all the other portals in the node, in double: see BaseWindingForNodeAccu
 	ESide side;
-	for ( const portal_t *p = node->portals; p && !w.empty(); p = p->next[side] )
+	for ( const portal_t *p = node->portals; p && !accu.empty(); p = p->next[side] )
 	{
 		if ( p->nodes[eFront] == node ) {
 			side = eFront;
-			ChopWindingInPlace( w, p->plane.plane, CLIP_EPSILON );
+			ChopWindingInPlaceAccu( accu, Plane3( p->plane.plane ), CLIP_EPSILON );
 		}
 		else if ( p->nodes[eBack] == node ) {
 			side = eBack;
-			ChopWindingInPlace( w, plane3_flipped( p->plane.plane ), CLIP_EPSILON );
+			ChopWindingInPlaceAccu( accu, Plane3( plane3_flipped( p->plane.plane ) ), CLIP_EPSILON );
 		}
 		else{
 			Error( "CutNodePortals_r: mislinked portal" );
 		}
 	}
 
-	if ( w.empty() ) {
+	if ( accu.empty() ) {
 		return;
 	}
+	winding_t w = CopyWindingAccuToRegular( accu );
 
 
 	/* ydnar: adding this here to fix degenerate windings */

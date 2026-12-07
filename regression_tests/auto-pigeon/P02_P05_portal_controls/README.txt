@@ -338,7 +338,10 @@ P06.corner.a: a mitred corner closed in the source reads sealed
   The faces of the two walls are 0.18 degrees apart and meet exactly at the outer corner: an opening
   0.14 wide at the inner corner that closes to nothing. Hint planes extend the joint past the corner,
   as neighbouring brushes do on a real map. Rounding alone left a portal 0.003 wide along that line,
-  wider than the degeneracy tolerance.
+  wider than the degeneracy tolerance: the portal of a node near the root is a polygon 2^18 across
+  until its portals clip it, and converting it to float first moved its far vertices up to 0.004 off
+  their plane. Which corners read as a leak followed where the float grid fell, not how far from the
+  origin the corner was (about 18 in 100 of the corners in a 1024 unit square).
 
   - open [-4664, 1832, 96]: room air
   - solid [-4848, 1732, 96]: inside the west wall
@@ -352,7 +355,10 @@ P06.corner.b: a mitred corner closed in the source reads sealed
   The faces of the two walls are 0.18 degrees apart and meet exactly at the outer corner: an opening
   0.14 wide at the inner corner that closes to nothing. Hint planes extend the joint past the corner,
   as neighbouring brushes do on a real map. Rounding alone left a portal 0.003 wide along that line,
-  wider than the degeneracy tolerance.
+  wider than the degeneracy tolerance: the portal of a node near the root is a polygon 2^18 across
+  until its portals clip it, and converting it to float first moved its far vertices up to 0.004 off
+  their plane. Which corners read as a leak followed where the float grid fell, not how far from the
+  origin the corner was (about 18 in 100 of the corners in a 1024 unit square).
 
   - open [4936, -3544, 96]: room air
   - solid [4752, -3644, 96]: inside the west wall
@@ -366,7 +372,10 @@ P06.corner.c: a mitred corner closed in the source reads sealed
   The faces of the two walls are 0.18 degrees apart and meet exactly at the outer corner: an opening
   0.14 wide at the inner corner that closes to nothing. Hint planes extend the joint past the corner,
   as neighbouring brushes do on a real map. Rounding alone left a portal 0.003 wide along that line,
-  wider than the degeneracy tolerance.
+  wider than the degeneracy tolerance: the portal of a node near the root is a polygon 2^18 across
+  until its portals clip it, and converting it to float first moved its far vertices up to 0.004 off
+  their plane. Which corners read as a leak followed where the float grid fell, not how far from the
+  origin the corner was (about 18 in 100 of the corners in a 1024 unit square).
 
   - open [-4088, -2776, 96]: room air
   - solid [-4272, -2876, 96]: inside the west wall
@@ -380,10 +389,97 @@ P06.corner.residual: a mitred corner closed in the source reads sealed
   The faces of the two walls are 0.18 degrees apart and meet exactly at the outer corner: an opening
   0.14 wide at the inner corner that closes to nothing. Hint planes extend the joint past the corner,
   as neighbouring brushes do on a real map. Rounding alone left a portal 0.003 wide along that line,
-  wider than the degeneracy tolerance.
+  wider than the degeneracy tolerance: the portal of a node near the root is a polygon 2^18 across
+  until its portals clip it, and converting it to float first moved its far vertices up to 0.004 off
+  their plane. Which corners read as a leak followed where the float grid fell, not how far from the
+  origin the corner was (about 18 in 100 of the corners in a 1024 unit square).
 
   - open [2056, 776, 96]: room air
   - solid [1872, 676, 96]: inside the west wall
+
+P06.corner.d: a mitred corner closed in the source reads sealed
+  map: maps/p06_corner_d.map
+  mechanism: rounding
+  the source is sealed
+  stages: bsp
+
+  The faces of the two walls are 0.18 degrees apart and meet exactly at the outer corner: an opening
+  0.14 wide at the inner corner that closes to nothing. Hint planes extend the joint past the corner,
+  as neighbouring brushes do on a real map. Rounding alone left a portal 0.003 wide along that line,
+  wider than the degeneracy tolerance: the portal of a node near the root is a polygon 2^18 across
+  until its portals clip it, and converting it to float first moved its far vertices up to 0.004 off
+  their plane. Which corners read as a leak followed where the float grid fell, not how far from the
+  origin the corner was (about 18 in 100 of the corners in a 1024 unit square).
+
+  - open [360, 360, 96]: room air
+  - solid [176, 260, 96]: inside the west wall
+
+P06.corner.e: a mitred corner closed in the source reads sealed
+  map: maps/p06_corner_e.map
+  mechanism: rounding
+  the source is sealed
+  stages: bsp
+
+  The faces of the two walls are 0.18 degrees apart and meet exactly at the outer corner: an opening
+  0.14 wide at the inner corner that closes to nothing. Hint planes extend the joint past the corner,
+  as neighbouring brushes do on a real map. Rounding alone left a portal 0.003 wide along that line,
+  wider than the degeneracy tolerance: the portal of a node near the root is a polygon 2^18 across
+  until its portals clip it, and converting it to float first moved its far vertices up to 0.004 off
+  their plane. Which corners read as a leak followed where the float grid fell, not how far from the
+  origin the corner was (about 18 in 100 of the corners in a 1024 unit square).
+
+  - open [-56, 328, 96]: room air
+  - solid [-240, 228, 96]: inside the west wall
+
+P06.corner.f: a mitred corner closed in the source reads sealed
+  map: maps/p06_corner_f.map
+  mechanism: rounding
+  the source is sealed
+  stages: bsp
+
+  The faces of the two walls are 0.18 degrees apart and meet exactly at the outer corner: an opening
+  0.14 wide at the inner corner that closes to nothing. Hint planes extend the joint past the corner,
+  as neighbouring brushes do on a real map. Rounding alone left a portal 0.003 wide along that line,
+  wider than the degeneracy tolerance: the portal of a node near the root is a polygon 2^18 across
+  until its portals clip it, and converting it to float first moved its far vertices up to 0.004 off
+  their plane. Which corners read as a leak followed where the float grid fell, not how far from the
+  origin the corner was (about 18 in 100 of the corners in a 1024 unit square).
+
+  - open [-3640, 712, 96]: room air
+  - solid [-3824, 612, 96]: inside the west wall
+
+P06.corner.g: a mitred corner closed in the source reads sealed
+  map: maps/p06_corner_g.map
+  mechanism: rounding
+  the source is sealed
+  stages: bsp
+
+  The faces of the two walls are 0.18 degrees apart and meet exactly at the outer corner: an opening
+  0.14 wide at the inner corner that closes to nothing. Hint planes extend the joint past the corner,
+  as neighbouring brushes do on a real map. Rounding alone left a portal 0.003 wide along that line,
+  wider than the degeneracy tolerance: the portal of a node near the root is a polygon 2^18 across
+  until its portals clip it, and converting it to float first moved its far vertices up to 0.004 off
+  their plane. Which corners read as a leak followed where the float grid fell, not how far from the
+  origin the corner was (about 18 in 100 of the corners in a 1024 unit square).
+
+  - open [-4152, 4808, 96]: room air
+  - solid [-4336, 4708, 96]: inside the west wall
+
+P06.corner.floor_wedge: a mitred corner closed in the source: the wedge between the mitre planes is air inside the floor
+  map: maps/p06_corner_floor_wedge.map
+  mechanism: sliver
+  the source is sealed
+  stages: bsp
+
+  The portal repair of P06.corner.residual does not reach this corner: its leak goes up through the
+  floor. The two mitre planes (0.18 degrees apart) cut the floor brush, the wedge between them is
+  thinner than 0.1 and holds no brush fragment, and the leaf stays air from under the map up to the
+  wedge above the floor: the sliver mechanism of P01 on a floor, where the slivers that reach the leaf
+  do not cover its volume, so the leaf is not filled.
+
+  - open [184, 184, 96]: room air
+  - solid [0, 84, 96]: inside the west wall
+  - solid [-0.033500000000000085, 0.03369999999999962, 24]: inside the floor, between the two mitre planes
 
 P06.corner.open: the same corner, its walls 0.25 apart at the outer corner: a real opening leaks
   map: maps/p06_corner_open.map
@@ -393,3 +489,14 @@ P06.corner.open: the same corner, its walls 0.25 apart at the outer corner: a re
 
   The negative control of P06: move the south wall's mitre so the joint does not close, and the same
   map leaks.
+
+
+P06.corner.open_residual: the same corner, its walls 0.25 apart at the outer corner: a real opening leaks
+  map: maps/p06_corner_open_residual.map
+  mechanism: none (control)
+  the source leaks
+  stages: bsp
+
+  The negative control of P06: move the south wall's mitre so the joint does not close, and the same
+  map leaks. At the corner the repair of P06.corner.residual is for, so that repair is shown not to
+  close a real opening.

@@ -1,16 +1,16 @@
 {
   "cases": {
-    "P06.corner.residual": {
-      "failing": "leak verdict leaked, the source is sealed",
-      "mechanism": "rounding",
+    "P06.corner.floor_wedge": {
+      "failing": "leak verdict leaked, the source is sealed; probe 2 (solid: inside the floor, between the two mitre planes)",
+      "mechanism": "sliver",
       "observed_on": {
         "argv": "-bsp -game quake3 -threads 2 -meta",
-        "build": "local build of the commit below, linux-amd64, GCC 14 on Ubuntu 24.04 (sha256 221a9bfe14e96a7974d3fa5df9e40243a507ffb0964735934e62002c2598d59f)",
-        "observed": "2026-11-03",
+        "build": "local build of the source below, linux-amd64, GCC 14 on Ubuntu 24.04 (sha256 6796f7682827a3a926bf7bf4a8a2fcb93f053a806f62f6bc7b1b1cc7b66bef91, built with the banner of the efcb90a9 plan)",
+        "observed": "2026-12-07",
         "reader": "ci/auto-pigeon/regress.py + ci/auto-pigeon/ibsp.py",
-        "source": "auto-pigeon/q3map2 main 76b153bd plus BaseWindingForNode in double (NEW_382)"
+        "source": "auto-pigeon/q3map2 main a5fc42f3 (compiler source of efcb90a9) plus the node portal kept in double until its portals clip it (NEW_1014)"
       },
-      "owner": "not repaired (NEW_382): a later split, not the base winding. SplitNodePortals clips in float with its own 0.001 band and leaves a portal 0.0023 wide at this one corner of 160 tried; the source is closed. PortalWindingIsDegenerate's tolerance is tied to that band on purpose (NEW_340A), so widening it is not the repair"
+      "owner": "not repaired (NEW_1014): a different mechanism from the portal rounding NEW_1014 repaired. The two mitre planes (0.18 degrees apart) cut the FLOOR brush; the wedge between them inside the floor is thinner than 0.1, holds no brush fragment and stays air from under the map up to the wedge above the floor (one leaf, probed in the compiled BSP). Same leaf as 3045 and as the repaired build, so it is not the portal stage. It is the P01 sliver mechanism: FillCoveredLeaves (brush.cpp) fills a leaf only when the slivers that reached it cover its volume, and CutSliverLeaves cuts only where a brush separates the leaf or the leaf is thinner than the band. One corner of 16641 tried (8 unit grid over 1024 x 1024 at -16,-16); next owner step: trace why neither pass takes this leaf (portals.cpp SplitLeafOnPlane is never called for this map)"
     },
     "S08.band.00625": {
       "failing": "leak verdict: sealed, the source leaks",
