@@ -524,7 +524,7 @@ static std::map<node_t*, std::vector<brush_t>> s_leafSlivers; /* of the tree bei
 
 /* a brush from planes, each side clipped by all the others: empty when they do not enclose a bounded volume */
 static brush_t BrushFromPlanes( const std::vector<int>& planes ){
-	brush_t volume;
+	brush_t volume{}; /* its flags are read when it is moved or assigned: value-initialised, not left as they fall */
 	for ( const int plane : planes )
 	{
 		winding_t w = BaseWindingForPlane( mapplanes[plane].plane );
