@@ -474,8 +474,10 @@ P06.corner.floor_wedge: a mitred corner closed in the source: the wedge between 
   The portal repair of P06.corner.residual does not reach this corner: its leak goes up through the
   floor. The two mitre planes (0.18 degrees apart) cut the floor brush, the wedge between them is
   thinner than 0.1 and holds no brush fragment, and the leaf stays air from under the map up to the
-  wedge above the floor: the sliver mechanism of P01 on a floor, where the slivers that reach the leaf
-  do not cover its volume, so the leaf is not filled.
+  wedge above the floor: the sliver mechanism of P01 on a floor. The leaf is cut out of the block grid
+  by one mitre plane, so its three ancestor planes enclose nothing and it had no volume to compare the
+  slivers with: it was neither filled nor cut. It is now bounded by the box its own portals span, cut
+  along the floor's planes when the map would leak, and the part inside the floor is filled.
 
   - open [184, 184, 96]: room air
   - solid [0, 84, 96]: inside the west wall
@@ -500,3 +502,14 @@ P06.corner.open_residual: the same corner, its walls 0.25 apart at the outer cor
   The negative control of P06: move the south wall's mitre so the joint does not close, and the same
   map leaks. At the corner the repair of P06.corner.residual is for, so that repair is shown not to
   close a real opening.
+
+
+P06.corner.open_floor_wedge: the same corner, its walls 0.25 apart at the outer corner: a real opening leaks
+  map: maps/p06_corner_open_floor_wedge.map
+  mechanism: none (control)
+  the source leaks
+  stages: bsp
+
+  The negative control of P06: move the south wall's mitre so the joint does not close, and the same
+  map leaks. At the corner of P06.corner.floor_wedge, where the leaf under the floor is bounded and
+  filled, so that repair is shown not to close a real opening.

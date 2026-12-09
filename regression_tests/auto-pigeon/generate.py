@@ -1124,9 +1124,10 @@ def p_cases():
                           "the portal of a node near the root is a polygon 2^18 across until its portals clip it, and converting it to float "
                           "first moved its far vertices up to 0.004 off their plane. Which corners read as a leak followed where the float "
                           "grid fell, not how far from the origin the corner was (about 18 in 100 of the corners in a 1024 unit square)."))
-    # the one corner of 16641 (an 8 unit grid over 1024 x 1024) that still leaks after the portal repair: a different mechanism. A leaf of the wedge
-    # between the two mitre planes runs down through the FLOOR brush, which the planes cut, and holds no brush fragment: air inside solid
-    # (P01), found by probing the compiled BSP along the pointfile's route. The repair of P01 (brush.cpp) does not reach it. A known failure.
+    # the one corner of 16641 (an 8 unit grid over 1024 x 1024) that still leaked after the portal repair (NEW_1014): a different mechanism. A leaf of
+    # the wedge between the two mitre planes runs down through the FLOOR brush, which the planes cut, and holds no brush fragment: air inside solid
+    # (P01), found by probing the compiled BSP along the pointfile's route. It stayed air because the leaf has no volume to compare the slivers
+    # with: three ancestor planes (two block-grid planes and one mitre plane) enclose nothing, so neither pass of brush.cpp took it (NEW_1072)
     ox, oy = -16, -16
     files.update(write_map(d + "p06_corner_floor_wedge.map", brushes_text(corner_room(ox, oy) + corner_hints(ox, oy, "PQ")), entities=room_at(ox, oy)))
     cases.append(case("P06.corner.floor_wedge", "a mitred corner closed in the source: the wedge between the mitre planes is air inside the floor", "sliver",
@@ -1136,13 +1137,16 @@ def p_cases():
                        {"kind": "solid", "point": [ox + 15.9665, oy + 16.0337, 24], "why": "inside the floor, between the two mitre planes"}],
                       "The portal repair of P06.corner.residual does not reach this corner: its leak goes up through the floor. The two mitre planes "
                       "(0.18 degrees apart) cut the floor brush, the wedge between them is thinner than 0.1 and holds no brush fragment, and the "
-                      "leaf stays air from under the map up to the wedge above the floor: the sliver mechanism of P01 on a floor, where the "
-                      "slivers that reach the leaf do not cover its volume, so the leaf is not filled."))
-    for key, ox, oy in (("open", 4736, -3744), ("open_residual", 1856, 576)):
+                      "leaf stays air from under the map up to the wedge above the floor: the sliver mechanism of P01 on a floor. The leaf is "
+                      "cut out of the block grid by one mitre plane, so its three ancestor planes enclose nothing and it had no volume to compare "
+                      "the slivers with: it was neither filled nor cut. It is now bounded by the box its own portals span, cut along the floor's "
+                      "planes when the map would leak, and the part inside the floor is filled."))
+    for key, ox, oy in (("open", 4736, -3744), ("open_residual", 1856, 576), ("open_floor_wedge", -16, -16)):
         files.update(write_map(d + "p06_corner_%s.map" % key, brushes_text(corner_room(ox, oy, 0.25) + corner_hints(ox, oy, "PQ")), entities=room_at(ox, oy)))
         cases.append(case("P06.corner." + key, "the same corner, its walls 0.25 apart at the outer corner: a real opening leaks", None, d + "p06_corner_%s.map" % key, True, [],
                           "The negative control of P06: move the south wall's mitre so the joint does not close, and the same map leaks."
-                          + ("" if key == "open" else " At the corner the repair of P06.corner.residual is for, so that repair is shown not to close a real opening."),
+                          + {"open": "", "open_residual": " At the corner the repair of P06.corner.residual is for, so that repair is shown not to close a real opening.",
+                             "open_floor_wedge": " At the corner of P06.corner.floor_wedge, where the leaf under the floor is bounded and filled, so that repair is shown not to close a real opening."}[key],
                           extra={"leak_route": [{"min": [ox - 1, oy - 1, 32], "max": [ox + 33, oy + 33, 160], "why": "through the joint"}]}))
     return files, cases
 

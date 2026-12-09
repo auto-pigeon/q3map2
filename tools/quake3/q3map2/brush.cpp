@@ -522,12 +522,8 @@ static std::pair<brush_t, brush_t> SplitBrush( const brush_t& brush, int planenu
 
 static std::map<node_t*, std::vector<brush_t>> s_leafSlivers; /* of the tree being filtered, its leaves not filled yet */
 
-/* the leaf's volume as a brush: the planes of its ancestors, each clipped by all the others */
-static brush_t LeafVolume( const node_t *leaf ){
-	std::vector<int> planes;
-	for ( const node_t *n = leaf; n->parent != nullptr; n = n->parent )
-		planes.push_back( ( n->parent->planenum & ~1 ) | ( n->parent->children[eFront] == n ? 1 : 0 ) );
-
+/* a brush from planes, each side clipped by all the others: empty when they do not enclose a bounded volume */
+static brush_t BrushFromPlanes( const std::vector<int>& planes ){
 	brush_t volume;
 	for ( const int plane : planes )
 	{
@@ -549,6 +545,30 @@ static brush_t LeafVolume( const node_t *leaf ){
 	}
 	if ( volume.sides.size() < 4 || !BoundBrush( volume ) ) {
 		volume.sides.clear();
+	}
+	return volume;
+}
+
+/* the leaf's volume as a brush: the planes of its ancestors, each clipped by all the others. Two or three ancestors
+   (a leaf cut out of the block grid by one near-diagonal plane) do not enclose anything: such a leaf is a prism with no
+   floor and no ceiling, and when it was skipped the air inside a brush stayed air. With `bounded` (the leak pass) such a leaf
+   is closed by the six faces of the box its own portals span; they are only added when the ancestors alone do not bound it.
+   They are new planes, so the first pass, which runs on every map, does not ask: a map that seals keeps its tree and its planes */
+static brush_t LeafVolume( const node_t *leaf, bool bounded = false ){
+	std::vector<int> planes;
+	for ( const node_t *n = leaf; n->parent != nullptr; n = n->parent )
+		planes.push_back( ( n->parent->planenum & ~1 ) | ( n->parent->children[eFront] == n ? 1 : 0 ) );
+
+	brush_t volume = BrushFromPlanes( planes );
+	if ( bounded && volume.sides.empty() && leaf->minmax.valid() ) {
+		for ( int axis = 0; axis < 3; ++axis )
+		{
+			Vector3 normal( 0 );
+			normal[axis] = 1;
+			planes.push_back( FindFloatPlane( Plane3f( normal, leaf->minmax.maxs[axis] ) ) );
+			planes.push_back( FindFloatPlane( Plane3f( -normal, -leaf->minmax.mins[axis] ) ) );
+		}
+		volume = BrushFromPlanes( planes );
 	}
 	return volume;
 }
@@ -681,7 +701,7 @@ static int CutLeaf_r( node_t *leaf, std::vector<brush_t>& slivers, int depth, bo
 		return 0;
 	}
 	const auto brushes = OriginalsOf( slivers );
-	const brush_t volume = LeafVolume( leaf );
+	const brush_t volume = LeafVolume( leaf, true );
 	if ( volume.sides.empty() ) {
 		return 0;
 	}

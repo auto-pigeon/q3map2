@@ -6465,7 +6465,7 @@
    "expect": {
     "leak": false
    },
-   "explanation": "The portal repair of P06.corner.residual does not reach this corner: its leak goes up through the floor. The two mitre planes (0.18 degrees apart) cut the floor brush, the wedge between them is thinner than 0.1 and holds no brush fragment, and the leaf stays air from under the map up to the wedge above the floor: the sliver mechanism of P01 on a floor, where the slivers that reach the leaf do not cover its volume, so the leaf is not filled.",
+   "explanation": "The portal repair of P06.corner.residual does not reach this corner: its leak goes up through the floor. The two mitre planes (0.18 degrees apart) cut the floor brush, the wedge between them is thinner than 0.1 and holds no brush fragment, and the leaf stays air from under the map up to the wedge above the floor: the sliver mechanism of P01 on a floor. The leaf is cut out of the block grid by one mitre plane, so its three ancestor planes enclose nothing and it had no volume to compare the slivers with: it was neither filled nor cut. It is now bounded by the box its own portals span, cut along the floor's planes when the map would leak, and the part inside the floor is filled.",
    "id": "P06.corner.floor_wedge",
    "map": "P02_P05_portal_controls/maps/p06_corner_floor_wedge.map",
    "mechanism": "sliver",
@@ -6558,6 +6558,35 @@
     }
    ],
    "map": "P02_P05_portal_controls/maps/p06_corner_open.map",
+   "mechanism": null,
+   "probes": [],
+   "stages": [
+    "bsp"
+   ],
+   "title": "the same corner, its walls 0.25 apart at the outer corner: a real opening leaks"
+  },
+  {
+   "expect": {
+    "leak": true
+   },
+   "explanation": "The negative control of P06: move the south wall's mitre so the joint does not close, and the same map leaks. At the corner of P06.corner.floor_wedge, where the leaf under the floor is bounded and filled, so that repair is shown not to close a real opening.",
+   "id": "P06.corner.open_floor_wedge",
+   "leak_route": [
+    {
+     "max": [
+      17,
+      17,
+      160
+     ],
+     "min": [
+      -17,
+      -17,
+      32
+     ],
+     "why": "through the joint"
+    }
+   ],
+   "map": "P02_P05_portal_controls/maps/p06_corner_open_floor_wedge.map",
    "mechanism": null,
    "probes": [],
    "stages": [
