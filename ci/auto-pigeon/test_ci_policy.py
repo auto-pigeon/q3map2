@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -14,7 +15,7 @@ sys.path.insert(0, str(HERE))
 import publish  # noqa: E402
 import selftest  # noqa: E402
 import source_archive  # noqa: E402
-from common import (ACCEPTANCE_STEPS, SMOKE_CASES, SMOKE_NEGATIVE, SMOKE_POSITIVE, SMOKE_TOOL_SECONDS, Failure, regress_summary,  # noqa: E402
+from common import (ACCEPTANCE_STEPS, emulation_evidence, SMOKE_CASES, SMOKE_NEGATIVE, SMOKE_POSITIVE, SMOKE_TOOL_SECONDS, Failure, regress_summary,  # noqa: E402
                     run, sha256_file, validated_regress, write_json)
 
 
@@ -225,6 +226,65 @@ class Runner(unittest.TestCase):
         self.assertTrue(cases[SMOKE_POSITIVE]["expect"]["leak"] is False and tuple(cases[SMOKE_POSITIVE]["stages"]) == SMOKE_CASES[SMOKE_POSITIVE])
         self.assertTrue(cases[SMOKE_NEGATIVE]["expect"]["leak"] is True)
         self.assertTrue(cases[SMOKE_POSITIVE]["probes"], "a smoke positive must assert solid and air, not only a verdict")
+
+
+class NativeIdentityTests(unittest.TestCase):
+    """NEW_1143: `platform.machine()` is what a guest says. Under QEMU user mode it says the emulated architecture, which is how
+    an arm64 build on an x86-64 host once passed `require_native` (NEW_1137)."""
+
+    X86 = "processor\t: 0\nvendor_id\t: GenuineIntel\nflags\t\t: fpu sse2\n"
+    ARM = "processor\t: 0\nBogoMIPS\t: 50.00\nCPU implementer\t: 0x41\n"
+
+    def read(self, files):
+        return lambda path: files.get(path)
+
+    def test_an_aarch64_process_over_an_x86_cpu_is_emulated(self):
+        found = emulation_evidence("aarch64", "Linux", self.read({"/proc/cpuinfo": self.X86}))
+        self.assertTrue(found and "x86 CPU" in found[0], found)
+
+    def test_an_enabled_binfmt_entry_for_the_processs_own_architecture_is_emulated(self):
+        files = {"/proc/cpuinfo": self.ARM, "/proc/sys/fs/binfmt_misc/qemu-aarch64": "enabled\ninterpreter /usr/bin/qemu-aarch64-static\n"}
+        self.assertTrue(emulation_evidence("aarch64", "Linux", self.read(files)))
+
+    def test_native_hosts_are_native_even_with_an_emulator_registered_for_another_architecture(self):
+        self.assertEqual(emulation_evidence("aarch64", "Linux", self.read(
+            {"/proc/cpuinfo": self.ARM, "/proc/sys/fs/binfmt_misc/qemu-x86_64": "enabled\n"})), [])
+        self.assertEqual(emulation_evidence("x86_64", "Linux", self.read(
+            {"/proc/cpuinfo": self.X86, "/proc/sys/fs/binfmt_misc/qemu-aarch64": "enabled\n"})), [])
+
+    def test_unreadable_cpuinfo_is_not_native_evidence_and_other_systems_keep_their_own_checks(self):
+        self.assertTrue(emulation_evidence("aarch64", "Linux", self.read({})))
+        self.assertEqual(emulation_evidence("arm64", "Darwin", self.read({})), [])
+
+    def test_require_native_refuses_a_qemu_guest_and_names_the_forbidden_route(self):
+        import common
+        with patch.object(common, "host_platform", return_value="linux-arm64"), \
+                patch.object(common, "emulation_evidence", return_value=["binfmt_misc has an enabled qemu-aarch64 entry"]):
+            with self.assertRaisesRegex(Failure, r"emulator.*forbidden unless Andrea \(HITL\)"):
+                common.require_native("linux-arm64")
+        with patch.object(common, "host_platform", return_value="linux-arm64"), patch.object(common, "emulation_evidence", return_value=[]):
+            self.assertEqual(common.require_native("linux-arm64"), "linux-arm64")
+
+
+class WorkflowNativeRunnerTests(unittest.TestCase):
+    """The release workflow installs no emulator, and every matrix row runs a platform on that platform's own CPU."""
+
+    def text(self):
+        return pathlib.Path(selftest.WORKFLOW).read_text(encoding="utf-8")
+
+    def test_no_emulator_is_installed_or_selected(self):
+        text = self.text()
+        for word in ("setup-qemu", "binfmt", "qemu-user-static", "tonistiigi", "platforms:"):
+            self.assertNotIn(word, text)
+
+    def test_every_matrix_row_is_native(self):
+        import re
+        native = {"linux-amd64": ("ubuntu-22.04", "ubuntu-24.04"), "linux-arm64": ("ubuntu-22.04-arm", "ubuntu-24.04-arm"),
+                  "windows-amd64": ("windows-2022",), "macos-amd64": ("macos-15-intel",), "macos-arm64": ("macos-15",)}
+        rows = re.findall(r"platform:\s*([\w-]+),\s*runner:\s*([\w.-]+)", self.text())
+        self.assertTrue(rows)
+        for platform, runner in rows:
+            self.assertIn(runner, native[platform], "%s runs on %s: not its own CPU" % (platform, runner))
 
 
 if __name__ == "__main__":
